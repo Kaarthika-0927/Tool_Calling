@@ -1,8 +1,14 @@
-from fastapi import FastAPI, HTTPException, Request
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from tools import search_web, search_database
 from database import test_database_connection
+
+
+# ----------------------------------
+# INITIALIZE FASTAPI
+# ----------------------------------
 
 app = FastAPI(
     title="Tool Calling AI Assistant",
@@ -11,10 +17,15 @@ app = FastAPI(
 )
 
 
-# CORS configuration
+# ----------------------------------
+# CORS CONFIGURATION
+# ----------------------------------
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8501"],
+    allow_origins=[
+        "http://localhost:8501"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -40,18 +51,30 @@ def home():
 @app.get("/health/database")
 def database_health():
 
-    connected = test_database_connection()
+    try:
+        connected = test_database_connection()
 
-    if not connected:
+        if not connected:
+            raise HTTPException(
+                status_code=503,
+                detail="Database connection failed"
+            )
+
+        return {
+            "status": "connected",
+            "database": "Supabase PostgreSQL"
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        print("Database Health Error:", str(e))
+
         raise HTTPException(
-            status_code=503,
-            detail="Database connection failed"
+            status_code=500,
+            detail="Database health check failed"
         )
-
-    return {
-        "status": "connected",
-        "database": "Supabase PostgreSQL"
-    }
 
 
 # ----------------------------------
@@ -59,11 +82,9 @@ def database_health():
 # ----------------------------------
 
 @app.post("/web-search")
-async def web_search(request: Request):
+async def web_search(data: dict):
 
     try:
-        data = await request.json()
-
         question = data.get("question", "").strip()
 
         if not question:
@@ -83,7 +104,9 @@ async def web_search(request: Request):
     except HTTPException:
         raise
 
-    except Exception:
+    except Exception as e:
+        print("Web Search Error:", str(e))
+
         raise HTTPException(
             status_code=500,
             detail="Web search failed. Check backend logs."
@@ -95,11 +118,9 @@ async def web_search(request: Request):
 # ----------------------------------
 
 @app.post("/db-search")
-async def database_search(request: Request):
+async def database_search(data: dict):
 
     try:
-        data = await request.json()
-
         question = data.get("question", "").strip()
 
         if not question:
@@ -119,7 +140,9 @@ async def database_search(request: Request):
     except HTTPException:
         raise
 
-    except Exception:
+    except Exception as e:
+        print("Database Search Error:", str(e))
+
         raise HTTPException(
             status_code=500,
             detail="Database search failed. Check backend logs."
