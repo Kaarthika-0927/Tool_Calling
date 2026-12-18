@@ -8,6 +8,9 @@ st.set_page_config(
     layout="wide"
 )
 
+# Deployed Backend URL
+BACKEND_URL = "https://tool-calling-backend.onrender.com/"
+
 # Session state
 if "active_tool" not in st.session_state:
     st.session_state.active_tool = None
@@ -76,7 +79,7 @@ def web_search_dialog():
             with st.spinner("Searching the web..."):
                 try:
                     response = requests.post(
-                        "http://127.0.0.1:8000/web-search",
+                        f"{BACKEND_URL}/web-search",
                         json={"question": question},
                         timeout=120
                     )
@@ -123,7 +126,7 @@ def db_search_dialog():
             with st.spinner("Searching the database..."):
                 try:
                     response = requests.post(
-                        "http://127.0.0.1:8000/db-search",
+                        f"{BACKEND_URL}/db-search",
                         json={"question": question},
                         timeout=120
                     )
@@ -133,7 +136,7 @@ def db_search_dialog():
 
                     st.success("Database search completed!")
                     st.subheader("Answer")
-                    st.write(data["answer"])
+                    st.markdown(data["answer"])
 
                 except requests.exceptions.RequestException as e:
                     st.error(f"Backend error: {e}")
