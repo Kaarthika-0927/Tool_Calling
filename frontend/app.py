@@ -9,7 +9,7 @@ st.set_page_config(
 )
 
 # Deployed Backend URL
-BACKEND_URL = "https://tool-calling-backend.onrender.com/"
+BACKEND_URL = "https://tool-calling-backend.onrender.com"
 
 # Session state
 if "active_tool" not in st.session_state:
